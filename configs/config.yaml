@@ -1,0 +1,65 @@
+# Единая конфигурация проекта (формат: YAML).
+# Секции: data (подготовка данных), train (обучение), inference (HTTP-сервис).
+# Значения, зависящие от среды запуска, переопределяются переменными окружения
+# (см. .env.example). Секретов в этом файле нет и быть не должно.
+
+data:
+  raw_path: data/raw/women-clothing-accessories_3-class_balanced.csv   # env: DATA_RAW_PATH
+  raw_sha256: db226708d966a1506560136ef85b33ea326eaf6119465d4b1edb5bf9395330fd
+  raw_source: "Файл women-clothing-accessories_3-class_balanced.csv (TSV): отзывы на женскую одежду и аксессуары, переданы автором проекта; публичный источник и лицензия не указаны"
+  processed_dir: data/processed
+  manifests_dir: data_manifests
+  label_aliases: {neautral: neutral}      # опечатка в исходной разметке
+  split:                                   # единое правило для всех версий данных
+    seed: 42
+    train: 0.8
+    val: 0.1
+    test: 0.1
+
+train:
+  seed: 42
+  primary_metric: f1_macro                 # критерий выбора лучшей модели (по val!)
+  model_dir: models                        # env: MODEL_DIR
+  reports_dir: reports
+  mlflow:
+    tracking_uri: sqlite:///mlflow.db      # env: MLFLOW_TRACKING_URI
+    experiment_name: review-sentiment      # env: MLFLOW_EXPERIMENT_NAME
+  experiments:
+    - name: lr_word_v1
+      data_version: v1
+      model: logreg
+      params: {C: 4.0, max_iter: 300}
+      features:
+        word: {ngram_range: [1, 2], min_df: 2, max_features: 300000}
+    - name: lr_word_v2
+      data_version: v2
+      model: logreg
+      params: {C: 4.0, max_iter: 300}
+      features:
+        word: {ngram_range: [1, 2], min_df: 2, max_features: 300000}
+    - name: lr_word_v2_c1
+      data_version: v2
+      model: logreg
+      params: {C: 1.0, max_iter: 300}
+      features:
+        word: {ngram_range: [1, 2], min_df: 2, max_features: 300000}
+    - name: cnb_word_v2
+      data_version: v2
+      model: complement_nb
+      params: {alpha: 0.3}
+      features:
+        word: {ngram_range: [1, 2], min_df: 2, max_features: 300000}
+    - name: lr_word_char_v2
+      data_version: v2
+      model: logreg
+      params: {C: 4.0, max_iter: 300}
+      features:
+        word: {ngram_range: [1, 2], min_df: 2, max_features: 300000}
+        char: {ngram_range: [2, 5], min_df: 3, max_features: 400000}
+
+inference:
+  model_dir: models                        # env: MODEL_DIR (в Docker: /models)
+  max_text_length: 5000
+  host: 0.0.0.0                            # env: API_HOST
+  port: 8000                               # env: API_PORT
+  log_level: info                          # env: LOG_LEVEL
