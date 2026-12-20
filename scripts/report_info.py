@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def git(*args: str) -> str:
     try:
-        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
-                              check=True).stdout.strip()
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "n/a"
 
@@ -27,14 +28,22 @@ def main() -> None:
     print("\n== Данные ==")
     for manifest in sorted((ROOT / "data_manifests").glob("*.json")):
         data = json.loads(manifest.read_text(encoding="utf-8"))
-        print(f"{data['version']}: raw sha256={data['source']['sha256'][:16]}…  "
-              f"files={ {k: v[:12] for k, v in data['files_sha256'].items()} }")
+        print(
+            f"{data['version']}: raw sha256={data['source']['sha256'][:16]}…  "
+            f"files={ {k: v[:12] for k, v in data['files_sha256'].items()} }"
+        )
     meta_path = ROOT / "models" / "model_meta.json"
     print("\n== Модель ==")
     if meta_path.is_file():
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        for key in ("model_version", "model_sha256", "experiment", "mlflow_run_id", "data_id",
-                    "git_commit"):
+        for key in (
+            "model_version",
+            "model_sha256",
+            "experiment",
+            "mlflow_run_id",
+            "data_id",
+            "git_commit",
+        ):
             print(f"{key:15}: {meta.get(key)}")
         print("test_f1_macro  :", round(meta["test_metrics"]["test_f1_macro"], 4))
     else:

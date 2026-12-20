@@ -16,7 +16,9 @@ def test_normalize_text_main_rules():
     assert normalize_text(raw) == "оочень хорошее!! заказ num . num , ссылка url елка"
 
 
-@pytest.mark.parametrize("text", ["Ужассс!!!!!", "5 штук за 1000р", "ЁЁЁЖИК www.site.ru", "  ", "ok"])
+@pytest.mark.parametrize(
+    "text", ["Ужассс!!!!!", "5 штук за 1000р", "ЁЁЁЖИК www.site.ru", "  ", "ok"]
+)
 def test_normalize_text_is_idempotent(text):
     assert normalize_text(normalize_text(text)) == normalize_text(text)
 

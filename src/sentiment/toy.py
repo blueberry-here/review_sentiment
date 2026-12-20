@@ -50,9 +50,17 @@ def build_toy_model(model_dir: Path, version: str = "toy-0001") -> Path:
     model_dir = Path(model_dir)
     model_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipeline, model_dir / "model.joblib")
-    meta = {"model_version": version, "experiment": "toy", "data_version": "toy",
-            "preprocessing": "v2", "labels": list(pipeline.classes_), "toy": True}
-    (model_dir / "model_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    meta = {
+        "model_version": version,
+        "experiment": "toy",
+        "data_version": "toy",
+        "preprocessing": "v2",
+        "labels": list(pipeline.classes_),
+        "toy": True,
+    }
+    (model_dir / "model_meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False), encoding="utf-8"
+    )
     return model_dir
 
 

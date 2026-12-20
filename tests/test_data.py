@@ -10,9 +10,14 @@ from sentiment.data import assign_split, clean_frame, dataset_id, load_split
 @pytest.fixture
 def data_cfg(tmp_path):
     return DataConfig(
-        raw_path=tmp_path / "raw.csv", raw_sha256="", raw_source="", processed_dir=tmp_path / "p",
-        manifests_dir=tmp_path / "m", label_aliases={"neautral": "neutral"},
-        split_seed=42, split_fractions=(0.8, 0.1, 0.1),
+        raw_path=tmp_path / "raw.csv",
+        raw_sha256="",
+        raw_source="",
+        processed_dir=tmp_path / "p",
+        manifests_dir=tmp_path / "m",
+        label_aliases={"neautral": "neutral"},
+        split_seed=42,
+        split_fractions=(0.8, 0.1, 0.1),
     )
 
 
@@ -23,18 +28,25 @@ def make_raw(rows):
 
 
 def test_clean_frame_fixes_labels_and_drops_bad_rows(data_cfg):
-    raw = make_raw([
-        ("Хорошо!", "positive"),
-        ("хорошо", "positive"),          # дубликат по ключу
-        ("Нормально", "neautral"),       # опечатка в метке
-        ("Странно", "positive"),
-        ("странно!!!", "negative"),      # конфликт меток -> обе строки удаляются
-        ("!!! ???", "negative"),         # нет текста
-    ])
+    raw = make_raw(
+        [
+            ("Хорошо!", "positive"),
+            ("хорошо", "positive"),  # дубликат по ключу
+            ("Нормально", "neautral"),  # опечатка в метке
+            ("Странно", "positive"),
+            ("странно!!!", "negative"),  # конфликт меток -> обе строки удаляются
+            ("!!! ???", "negative"),  # нет текста
+        ]
+    )
     df, stats = clean_frame(raw, data_cfg)
     assert sorted(df["label"]) == ["neutral", "positive"]
-    assert stats == {"raw_rows": 6, "dropped_empty_text": 1, "dropped_conflicting_labels": 2,
-                     "dropped_duplicates": 1, "rows_after_cleaning": 2}
+    assert stats == {
+        "raw_rows": 6,
+        "dropped_empty_text": 1,
+        "dropped_conflicting_labels": 2,
+        "dropped_duplicates": 1,
+        "rows_after_cleaning": 2,
+    }
 
 
 def test_unknown_label_is_an_error(data_cfg):

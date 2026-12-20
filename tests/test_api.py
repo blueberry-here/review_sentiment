@@ -7,8 +7,9 @@ from sentiment.inference import ModelLoadError
 
 
 def make_config(model_dir, max_len=200):
-    return InferenceConfig(model_dir=model_dir, max_text_length=max_len, host="127.0.0.1",
-                           port=8000, log_level="info")
+    return InferenceConfig(
+        model_dir=model_dir, max_text_length=max_len, host="127.0.0.1", port=8000, log_level="info"
+    )
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +48,9 @@ def test_predict_rejects_invalid_input_with_422(client, payload):
 
 
 def test_predict_rejects_malformed_json(client):
-    response = client.post("/predict", content="{не json", headers={"content-type": "application/json"})
+    response = client.post(
+        "/predict", content="{не json", headers={"content-type": "application/json"}
+    )
     assert response.status_code == 422
 
 

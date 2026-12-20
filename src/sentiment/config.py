@@ -108,7 +108,9 @@ def _parse_data(raw: Mapping[str, Any], root: Path, env: Mapping[str, str]) -> D
     split = _require(sec, "split", "data")
     fractions = tuple(float(_require(split, k, "data.split")) for k in ("train", "val", "test"))
     if abs(sum(fractions) - 1.0) > 1e-9 or min(fractions) <= 0:
-        raise ConfigError(f"data.split: доли train/val/test должны быть > 0 и давать 1, а не {fractions}")
+        raise ConfigError(
+            f"data.split: доли train/val/test должны быть > 0 и давать 1, а не {fractions}"
+        )
     return DataConfig(
         raw_path=_path(env.get("DATA_RAW_PATH") or _require(sec, "raw_path", "data"), root),
         raw_sha256=str(sec.get("raw_sha256") or ""),
@@ -164,9 +166,13 @@ def _parse_inference(raw: Mapping[str, Any], root: Path, env: Mapping[str, str])
         raise ConfigError(f"LOG_LEVEL={level!r} недопустим; доступны {sorted(LOG_LEVELS)}")
     return InferenceConfig(
         model_dir=_path(env.get("MODEL_DIR") or _require(sec, "model_dir", "inference"), root),
-        max_text_length=_int(sec.get("max_text_length", 5000), "inference.max_text_length", 1, 10**6),
+        max_text_length=_int(
+            sec.get("max_text_length", 5000), "inference.max_text_length", 1, 10**6
+        ),
         host=str(env.get("API_HOST") or sec.get("host", "0.0.0.0")),
-        port=_int(env.get("API_PORT") or sec.get("port", 8000), "inference.port / API_PORT", 1, 65535),
+        port=_int(
+            env.get("API_PORT") or sec.get("port", 8000), "inference.port / API_PORT", 1, 65535
+        ),
         log_level=level,
     )
 
