@@ -32,32 +32,37 @@ flowchart LR
 | Docker (+ Compose v2) | любой современный Docker Desktop / Engine |
 | Git | любой |
 
-## Быстрый старт (от чистого клона до работающего сервиса)
+## Быстрый старт
 
 ```bash
-git clone <URL репозитория> && cd review-sentiment
-git checkout v1.0.0                       # итоговый tag
+# 1. Клонирование и переход в нужную версию
+git clone https://github.com/blueberry-here/review_sentiment.git
+cd review-sentiment
+git checkout v1.0.0
 
-# 1. Окружение строго по uv.lock (без ручной установки пакетов)
-uv sync --frozen --extra train --extra ui --group dev
+# 2. Восстановление окружения и запуск тестов
+uv sync --frozen --extra train --group dev
+uv run pytest --cov
 
-# 2. Настройки
-cp .env.example .env                      # Windows: copy .env.example .env
+# 3. Подготовка конфигурации
+cp .env.example .env
 
-# 3. Данные: положите исходный TSV в data/raw/ (см. «Данные»), затем
+# 4. Подготовка данных и обучение
+# ВАЖНО: положите файл women-clothing-accessories_3-class_balanced.csv в папку data/raw/
 uv run python -m sentiment.data
-
-# 4. Обучение: 5 экспериментов -> лучшая модель в models/
 uv run python -m sentiment.train
 
-# 5. Сервис в Docker (одна команда)
+# 5. Запуск сервиса в Docker
+# ВАЖНО: запустить в отдельном окне терминала!
 docker compose up --build
 
-# 6. Проверка
+# 6. Проверка работы сервиса (в новом окне терминала)
 python scripts/smoke_test.py --url http://localhost:8000
-```
 
-Те же шаги есть как цели `make` (`make install data train test docker-up smoke`).
+# 7. Пользовательский интерфейс
+$env:API_URL="http://localhost:8000"
+uv run --extra ui streamlit run ui/app.py
+```
 
 ## Восстановление зависимостей
 
