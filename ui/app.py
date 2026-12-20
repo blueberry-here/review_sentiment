@@ -97,9 +97,6 @@ if st.button("Определить тональность", type="primary"):
             st.altair_chart(chart, use_container_width=True)
             st.caption(f"Версия модели: {body['model_version']}")
         elif response.status_code == 422:
-            st.warning(
-                "Некорректный ввод: "
-                + "; ".join(d["message"] for d in body["detail"])
-            )
+            st.warning("Некорректный ввод: " + "; ".join(d["message"] for d in body["detail"]))
         else:
             st.error(f"Ошибка сервиса ({response.status_code}): {body}")
