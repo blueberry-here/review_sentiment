@@ -1,0 +1,58 @@
+{
+  "cleaning": {
+    "dropped_conflicting_labels": 3871,
+    "dropped_duplicates": 1554,
+    "dropped_empty_text": 119,
+    "raw_rows": 90000,
+    "rows_after_cleaning": 84456
+  },
+  "dataset": "review-sentiment",
+  "description": "Расширенная нормализация: нижний регистр, ё->е, ссылки->url, числа->num, схлопывание повторов символов (3+ -> 2).",
+  "files_sha256": {
+    "test.csv": "aa191dc58e3d2bf29b2888fd3c78bd91bc81d5b4f2dc06790144865f486a0b75",
+    "train.csv": "60fac5b4cc187018050a75886fc4086ba86bf0242cbaeee3235235ad9fdb8749",
+    "val.csv": "07b4cae5a64e7c13e5a14094dc452670fa512c3ecfbcffc7e6b703094276015a"
+  },
+  "how_obtained": "python -m sentiment.data  (см. README.md, раздел «Данные»)",
+  "source": {
+    "description": "Файл women-clothing-accessories_3-class_balanced.csv (TSV): отзывы на женскую одежду и аксессуары, переданы автором проекта; публичный источник и лицензия не указаны",
+    "file": "women-clothing-accessories_3-class_balanced.csv",
+    "sha256": "db226708d966a1506560136ef85b33ea326eaf6119465d4b1edb5bf9395330fd"
+  },
+  "split_rule": {
+    "fractions": {
+      "test": 0.1,
+      "train": 0.8,
+      "val": 0.1
+    },
+    "method": "sha1(f'{seed}:{dedup_key(review)}') -> [0, 1); границы по долям",
+    "seed": 42
+  },
+  "splits": {
+    "test": {
+      "labels": {
+        "negative": 2791,
+        "neutral": 2786,
+        "positive": 2805
+      },
+      "rows": 8382
+    },
+    "train": {
+      "labels": {
+        "negative": 22412,
+        "neutral": 22338,
+        "positive": 22821
+      },
+      "rows": 67571
+    },
+    "val": {
+      "labels": {
+        "negative": 2823,
+        "neutral": 2787,
+        "positive": 2893
+      },
+      "rows": 8503
+    }
+  },
+  "version": "v2"
+}
