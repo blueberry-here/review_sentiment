@@ -4,12 +4,12 @@
 |---|---|
 | Репозиторий | https://github.com/blueberry-here/review_sentiment |
 | Итоговый tag | `v1.0.0` |
-| Полный commit SHA tag | 44d7c99249c5e4f0ebba404eee9ceaa54813d280 |
+| Полный commit SHA tag | Вычисляется командой: git rev-parse v1.0.0^{commit} |
 | Итоговый эксперимент (MLflow) | run id: `2a0a22111a644f2585fbe7f85aba27d3`, ссылка/адрес UI: локально `http://localhost:5000` (артефакты и метрики доступны в релизе) |
 | Версия модели | `lr_word_v2_c1-776bc386` (из `/predict`, `models/model_meta.json`) |
 | Артефакт модели | MLflow → run `2a0a22111a644f2585fbe7f85aba27d3` → `model_artifacts/` (`scripts/fetch_model.py --run-id 2a0a22111a644f2585fbe7f85aba27d3`) |
 | Версии данных | v1: `v1-97c7a3b4e066`, v2: `v2-e1b6b0b090e8` — см. `data_manifests/*.json` |
-| Pipeline CI | [Ссылка на зелёный workflow](https://github.com/blueberry-here/review_sentiment/actions) для commit `44d7c992` |
+| Pipeline CI | [Ссылка на зелёный workflow](https://github.com/blueberry-here/review_sentiment/actions) |
 | Демо-видео | https://youtu.be/i9zxRKdx1l4?is=_3L8kV4vVnHYnP6V |
 
 
