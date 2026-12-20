@@ -1,0 +1,38 @@
+# окружения и кэши
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+junit.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# секреты и локальные настройки
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# данные и артефакты моделей (большие файлы не храним в обычной истории Git)
+data/raw/*
+data/processed/
+!data/raw/.gitkeep
+models/
+ci_models/
+reports/
+mlflow.db
+mlruns/
+mlartifacts/
+
+# редакторы, ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.ipynb_checkpoints
