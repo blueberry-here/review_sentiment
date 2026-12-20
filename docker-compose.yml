@@ -1,0 +1,14 @@
+# Запуск сервиса одной командой:  docker compose up --build
+services:
+  api:
+    build: .
+    image: review-sentiment:1.0.0
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ${HOST_MODEL_DIR:-./models}:/models:ro   # модель подключается снаружи, в образе её нет
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
