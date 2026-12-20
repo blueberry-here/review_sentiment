@@ -1,34 +1,44 @@
 # Материалы для сдачи
 
-> Заполните поля после того, как выполнены `git tag v1.0.0`, push и обучение.
-> Значения проще всего взять командой `uv run python scripts/report_info.py`.
-> Полный commit SHA в этом файле не хранится намеренно: файл входит в сам коммит, на который указывает tag,
-> поэтому SHA нельзя вписать в него, не изменив SHA. Указывайте SHA в сопроводительном сообщении при сдаче.
-
 | Что | Значение |
 |---|---|
-| Репозиторий | `<ссылка>` |
+| Репозиторий | https://github.com/blueberry-here/review_sentiment |
 | Итоговый tag | `v1.0.0` |
-| Полный commit SHA tag | `git rev-parse v1.0.0^{commit}` → `<вставьте при сдаче>` |
-| Итоговый эксперимент (MLflow) | run id: `<mlflow_run_id>`, ссылка/адрес UI: `<http://…>` |
-| Версия модели | `<model_version>` (из `/predict`, `models/model_meta.json`) |
-| Артефакт модели | MLflow → run `<mlflow_run_id>` → `model_artifacts/` (`scripts/fetch_model.py --run-id …`) |
-| Версии данных | v1: `<data_id>`, v2: `<data_id>` — см. `data_manifests/*.json` |
-| Pipeline CI | `<ссылка на успешный pipeline>` для commit `<SHA>` |
-| Демо-видео | `<ссылка>` (сценарий: docs/DEMO.md) |
+<!-- | Полный commit SHA tag | `git rev-parse v1.0.0^{commit}` → `<вставьте при сдаче>` | -->
+| Итоговый эксперимент (MLflow) | run id: `2a0a22111a644f2585fbe7f85aba27d3`, ссылка/адрес UI: локально `http://localhost:5000` (артефакты и метрики доступны в релизе) |
+| Версия модели | `lr_word_v2_c1-776bc386` (из `/predict`, `models/model_meta.json`) |
+| Артефакт модели | MLflow → run `2a0a22111a644f2585fbe7f85aba27d3` → `model_artifacts/` (`scripts/fetch_model.py --run-id 2a0a22111a644f2585fbe7f85aba27d3`) |
+| Версии данных | v1: `v1-97c7a3b4e066`, v2: `v2-e1b6b0b090e8` — см. `data_manifests/*.json` |
+| Pipeline CI | [Ссылка на зелёный workflow](https://github.com/blueberry-here/review_sentiment/actions) для commit `44d7c992` |
+<!-- | Демо-видео | `<ссылка>` (сценарий: docs/DEMO.md) | -->
 
-## Как проверить (для преподавателя)
 
-```bash
-git clone <репозиторий> && cd review-sentiment && git checkout v1.0.0
+## Как проверить
+
+# 1. Клонирование и переход в нужную версию
+git clone https://github.com/blueberry-here/review_sentiment.git
+cd review-sentiment
+git checkout v1.0.0
+
+# 2. Восстановление окружения и запуск тестов
 uv sync --frozen --extra train --group dev
 uv run pytest --cov
+
+# 3. Подготовка конфигурации
 cp .env.example .env
-# положить датасет в data/raw/, затем:
-uv run python -m sentiment.data && uv run python -m sentiment.train
-docker compose up --build            # в другом терминале:
+
+# 4. Подготовка данных и обучение
+# ВАЖНО: положите файл women-clothing-accessories_3-class_balanced.csv в папку data/raw/
+uv run python -m sentiment.data
+uv run python -m sentiment.train
+
+# 5. Запуск сервиса в Docker
+# ВАЖНО: запустить в отдельном окне терминала!
+docker compose up --build
+
+# 6. Проверка работы сервиса (в новом окне терминала)
 python scripts/smoke_test.py --url http://localhost:8000
-```
+
 
 ## Соответствие требованиям (самопроверка)
 
