@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+# Один активный pipeline на ветку / pull request: дубликаты отменяются.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint + tests (coverage >= 75%)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --frozen --group dev --extra train
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest --cov --cov-report=xml --cov-report=term-missing --junitxml=junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            junit.xml
+            coverage.xml
+
+  docker:
+    name: Docker build + smoke test
+    needs: quality
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: review-sentiment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+      - run: uv python install 3.12
+      - name: Tag image with commit SHA (and git tag, if any)
+        id: meta
+        run: |
+          echo "tags=-t $IMAGE:${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "tags=-t $IMAGE:${GITHUB_SHA::12} -t $IMAGE:${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+      - run: docker build ${{ steps.meta.outputs.tags }} .
+      - name: Build toy model for smoke test (в образе модели нет)
+        run: uv run --frozen --no-dev python -m sentiment.toy --out ci_models
+      - name: Run container and smoke test
+        run: |
+          docker run -d --name sentiment-smoke -p 8000:8000 \
+            -v "$PWD/ci_models:/models:ro" "$IMAGE:${GITHUB_SHA::12}"
+          python3 scripts/smoke_test.py --url http://localhost:8000 --timeout 90
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker logs sentiment-smoke
+      - name: Cleanup
+        if: always()
+        run: docker rm -f sentiment-smoke || true
