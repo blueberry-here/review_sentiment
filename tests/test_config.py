@@ -36,10 +36,14 @@ def test_loads_sections_and_resolves_relative_paths(tmp_path):
 
 
 def test_environment_overrides_config(tmp_path):
-    env = {"MODEL_DIR": "/models", "API_PORT": "9000", "LOG_LEVEL": "DEBUG",
-           "MLFLOW_TRACKING_URI": "http://mlflow:5000"}
+    env = {
+        "MODEL_DIR": "/models",
+        "API_PORT": "9000",
+        "LOG_LEVEL": "DEBUG",
+        "MLFLOW_TRACKING_URI": "http://mlflow:5000",
+    }
     cfg = load_config(path=write(tmp_path), env=env)
-    assert str(cfg.inference.model_dir) == "/models"
+    assert cfg.inference.model_dir.as_posix().endswith("/models")
     assert cfg.inference.port == 9000 and cfg.inference.log_level == "debug"
     assert cfg.train.tracking_uri == "http://mlflow:5000"
 

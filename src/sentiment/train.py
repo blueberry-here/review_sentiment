@@ -49,7 +49,10 @@ def git_info(root: Path) -> dict[str, str]:
         ).stdout.strip()
 
     try:
-        return {"commit": run("rev-parse", "HEAD"), "dirty": str(bool(run("status", "--porcelain")))}
+        return {
+            "commit": run("rev-parse", "HEAD"),
+            "dirty": str(bool(run("status", "--porcelain"))),
+        }
     except (OSError, subprocess.CalledProcessError):
         return {"commit": "unknown", "dirty": "unknown"}
 
@@ -112,11 +115,18 @@ def run_experiment(exp: dict[str, Any], config: Config, session: str, git: dict)
             f"  {exp['name']:<18} data={version} val_f1_macro={metrics['val_f1_macro']:.4f} "
             f"val_acc={metrics['val_accuracy']:.4f} fit={fit_seconds:.0f}s"
         )
-    return {"exp": exp, "run_id": run.info.run_id, "metrics": metrics, "model": model,
-            "manifest": manifest}
+    return {
+        "exp": exp,
+        "run_id": run.info.run_id,
+        "metrics": metrics,
+        "model": model,
+        "manifest": manifest,
+    }
 
 
-def finalize(best: dict[str, Any], results: list[dict[str, Any]], config: Config, git: dict) -> dict:
+def finalize(
+    best: dict[str, Any], results: list[dict[str, Any]], config: Config, git: dict
+) -> dict:
     """Единственная оценка на test, сохранение модели и метаданных, логирование в MLflow."""
     cfg, tcfg = config.data, config.train
     exp, version = best["exp"], best["exp"]["data_version"]
@@ -155,8 +165,12 @@ def finalize(best: dict[str, Any], results: list[dict[str, Any]], config: Config
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     summary = [
-        {"experiment": r["exp"]["name"], "data_version": r["exp"]["data_version"],
-         "run_id": r["run_id"], **r["metrics"]}
+        {
+            "experiment": r["exp"]["name"],
+            "data_version": r["exp"]["data_version"],
+            "run_id": r["run_id"],
+            **r["metrics"],
+        }
         for r in results
     ]
     tcfg.reports_dir.mkdir(parents=True, exist_ok=True)
@@ -184,7 +198,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(("data", "train"))
-        experiments = [e for e in config.train.experiments if not args.only or e["name"] in args.only]
+        experiments = [
+            e for e in config.train.experiments if not args.only or e["name"] in args.only
+        ]
         if not experiments:
             raise ConfigError(f"Нет экспериментов с именами {args.only}")
     except ConfigError as exc:
@@ -210,8 +226,14 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(f"Модель сохранена: {config.train.model_dir / 'model.joblib'}")
     print(f"model_version={meta['model_version']}  mlflow_run_id={meta['mlflow_run_id']}")
-    print(f"test: " + ", ".join(f"{k}={v:.4f}" for k, v in meta["test_metrics"].items()
-                                 if k in ("test_f1_macro", "test_accuracy")))
+    print(
+        "test: "
+        + ", ".join(
+            f"{k}={v:.4f}"
+            for k, v in meta["test_metrics"].items()
+            if k in ("test_f1_macro", "test_accuracy")
+        )
+    )
     return 0
 
 

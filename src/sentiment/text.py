@@ -64,7 +64,9 @@ def get_normalizer(version: str) -> Callable[[str], str]:
         return NORMALIZERS[version]
     except KeyError:
         known = ", ".join(sorted(NORMALIZERS))
-        raise ValueError(f"Неизвестная версия препроцессинга {version!r}. Доступны: {known}") from None
+        raise ValueError(
+            f"Неизвестная версия препроцессинга {version!r}. Доступны: {known}"
+        ) from None
 
 
 class TextNormalizer(BaseEstimator, TransformerMixin):

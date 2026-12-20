@@ -59,20 +59,30 @@ def main() -> int:
     wait_for_health(base, args.timeout)
     status, body = call("GET", f"{base}/health")
     health = json.loads(body)
-    check(status == 200 and health["status"] == "ok" and health["model_loaded"], f"GET /health -> {body}")
+    check(
+        status == 200 and health["status"] == "ok" and health["model_loaded"],
+        f"GET /health -> {body}",
+    )
 
     status, _ = call("GET", f"{base}/docs")
     check(status == 200, "GET /docs -> 200")
 
     status, body = call("POST", f"{base}/predict", {"text": "Отличное платье, всё понравилось!"})
     result = json.loads(body)
-    check(status == 200 and {"label", "probabilities", "model_version"} <= set(result),
-          f"POST /predict -> {body}")
-    check(result["model_version"] == health["model_version"], "версия модели в /predict и /health совпадает")
+    check(
+        status == 200 and {"label", "probabilities", "model_version"} <= set(result),
+        f"POST /predict -> {body}",
+    )
+    check(
+        result["model_version"] == health["model_version"],
+        "версия модели в /predict и /health совпадает",
+    )
 
     status, body = call("POST", f"{base}/predict", {"text": "   "})
-    check(status == 422 and json.loads(body)["error"] == "validation_error",
-          f"POST /predict (пустой текст) -> {status} {body}")
+    check(
+        status == 422 and json.loads(body)["error"] == "validation_error",
+        f"POST /predict (пустой текст) -> {status} {body}",
+    )
     print("Smoke-проверка пройдена")
     return 0
 

@@ -51,11 +51,15 @@ def create_app(config: InferenceConfig | None = None) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
         detail = [
-            {"field": ".".join(str(p) for p in err["loc"] if p != "body") or "body",
-             "message": str(err["msg"])}
+            {
+                "field": ".".join(str(p) for p in err["loc"] if p != "body") or "body",
+                "message": str(err["msg"]),
+            }
             for err in exc.errors()
         ]
-        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": detail})
+        return JSONResponse(
+            status_code=422, content={"error": "validation_error", "detail": detail}
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -91,7 +95,8 @@ def create_app(config: InferenceConfig | None = None) -> FastAPI:
         limit = request.app.state.config.max_text_length
         if len(payload.text) > limit:
             raise HTTPException(
-                status_code=422, detail=f"текст длиннее {limit} символов (получено {len(payload.text)})"
+                status_code=422,
+                detail=f"текст длиннее {limit} символов (получено {len(payload.text)})",
             )
         prediction = service.predict_one(payload.text)
         logger.info("predict: len=%d label=%s", len(payload.text), prediction.label)
